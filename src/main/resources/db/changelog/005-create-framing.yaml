@@ -1,0 +1,73 @@
+databaseChangeLog:
+  - changeSet:
+      id: 005-create-framing
+      author: designer
+      changes:
+        - addColumn:
+            tableName: project
+            columns:
+              - column: { name: lock_owner_name, type: varchar(255) }
+        - createTable:
+            tableName: decision
+            columns:
+              - column: { name: id, type: bigint, autoIncrement: true, constraints: { primaryKey: true } }
+              - column: { name: project_id, type: bigint, constraints: { nullable: false, foreignKeyName: fk_decision_project, references: project(id), deleteCascade: true } }
+              - column: { name: position, type: int, constraints: { nullable: false } }
+              - column: { name: title, type: varchar(500), constraints: { nullable: false } }
+              # GRILLING, RESEARCH, PROTOTYPE, TASK
+              - column: { name: type, type: varchar(20), constraints: { nullable: false } }
+              # OPEN, CLAIMED, SETTLED, RULED_OUT
+              - column: { name: status, type: varchar(20), constraints: { nullable: false } }
+              - column: { name: question, type: text, constraints: { nullable: false } }
+              - column: { name: summary, type: text }
+              - column: { name: artifact, type: text }
+              - column: { name: sources, type: jsonb }
+              - column: { name: settled_by_sub, type: varchar(255) }
+              - column: { name: settled_by_name, type: varchar(255) }
+              - column: { name: settled_at, type: timestamp with time zone }
+              - column: { name: version, type: bigint, constraints: { nullable: false } }
+        - createTable:
+            tableName: decision_blocker
+            columns:
+              - column: { name: decision_id, type: bigint, constraints: { nullable: false, foreignKeyName: fk_blocker_decision, references: decision(id), deleteCascade: true } }
+              - column: { name: blocker_id, type: bigint, constraints: { nullable: false, foreignKeyName: fk_blocker_blocker, references: decision(id), deleteCascade: true } }
+        - addPrimaryKey:
+            tableName: decision_blocker
+            columnNames: decision_id, blocker_id
+        - createTable:
+            tableName: framing_round
+            columns:
+              - column: { name: id, type: bigint, autoIncrement: true, constraints: { primaryKey: true } }
+              - column: { name: project_id, type: bigint, constraints: { nullable: false, foreignKeyName: fk_round_project, references: project(id), deleteCascade: true } }
+              # null in the Mapping phase
+              - column: { name: decision_id, type: bigint, constraints: { foreignKeyName: fk_round_decision, references: decision(id), deleteCascade: true } }
+              # MAPPING, GRILLING, RESEARCH, PROTOTYPE, TASK, TASK_RESULT
+              - column: { name: kind, type: varchar(20), constraints: { nullable: false } }
+              - column: { name: sequence, type: int, constraints: { nullable: false } }
+              - column: { name: run_id, type: varchar(64) }
+              # The agent's reply (questions or a proposal) and the user's answers, as JSON.
+              - column: { name: reply, type: jsonb, constraints: { nullable: false } }
+              - column: { name: answers, type: jsonb }
+              # OPEN (questions waiting), ANSWERED, PROPOSED (proposal waiting), UPDATE_PENDING (map update waiting), ACCEPTED, REVISED
+              - column: { name: status, type: varchar(20), constraints: { nullable: false } }
+              - column: { name: answered_by_name, type: varchar(255) }
+              - column: { name: created_at, type: timestamp with time zone, constraints: { nullable: false } }
+        - createTable:
+            tableName: map_item
+            columns:
+              - column: { name: id, type: bigint, autoIncrement: true, constraints: { primaryKey: true } }
+              - column: { name: project_id, type: bigint, constraints: { nullable: false, foreignKeyName: fk_map_item_project, references: project(id), deleteCascade: true } }
+              # FOG, OUT_OF_SCOPE
+              - column: { name: kind, type: varchar(20), constraints: { nullable: false } }
+              - column: { name: text, type: text, constraints: { nullable: false } }
+              - column: { name: reason, type: text }
+              - column: { name: cleared, type: boolean, constraints: { nullable: false } }
+              - column: { name: created_at, type: timestamp with time zone, constraints: { nullable: false } }
+        - createTable:
+            tableName: glossary_term
+            columns:
+              - column: { name: id, type: bigint, autoIncrement: true, constraints: { primaryKey: true } }
+              - column: { name: project_id, type: bigint, constraints: { nullable: false, foreignKeyName: fk_glossary_project, references: project(id), deleteCascade: true } }
+              - column: { name: term, type: varchar(255), constraints: { nullable: false } }
+              - column: { name: definition, type: text, constraints: { nullable: false } }
+              - column: { name: avoid, type: text }

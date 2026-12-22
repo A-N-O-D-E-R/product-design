@@ -1,0 +1,26 @@
+databaseChangeLog:
+  - changeSet:
+      id: 009-create-design
+      author: designer
+      changes:
+        # SURFACE deliverables: the visitor mode of the surface (operate, persuade, read, experience)
+        - addColumn:
+            tableName: deliverable
+            columns:
+              - column: { name: mode, type: varchar(20) }
+        - createTable:
+            tableName: mockup_version
+            columns:
+              - column: { name: id, type: bigint, autoIncrement: true, constraints: { primaryKey: true } }
+              - column: { name: deliverable_id, type: bigint, constraints: { nullable: false, foreignKeyName: fk_mockup_deliverable, references: deliverable(id), deleteCascade: true } }
+              - column: { name: version, type: int, constraints: { nullable: false } }
+              # self-contained HTML page, sanitized (no script, no event handler)
+              - column: { name: html, type: text, constraints: { nullable: false } }
+              # what made this version: Maquette, a kept variant, or a restored version
+              - column: { name: origin, type: varchar(500) }
+              - column: { name: created_by_name, type: varchar(255) }
+              - column: { name: created_at, type: timestamp with time zone, constraints: { nullable: false } }
+        - addUniqueConstraint:
+            tableName: mockup_version
+            columnNames: deliverable_id, version
+            constraintName: uq_mockup_version
