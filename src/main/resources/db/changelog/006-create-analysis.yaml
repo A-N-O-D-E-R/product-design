@@ -1,0 +1,51 @@
+databaseChangeLog:
+  - changeSet:
+      id: 006-create-analysis
+      author: designer
+      changes:
+        - createTable:
+            tableName: analysis
+            columns:
+              - column: { name: id, type: bigint, autoIncrement: true, constraints: { primaryKey: true } }
+              - column: { name: space_key, type: varchar(255), constraints: { nullable: false } }
+              - column: { name: space_name, type: varchar(255) }
+              - column: { name: overview, type: text, constraints: { nullable: false } }
+              - column: { name: run_id, type: varchar(64) }
+              - column: { name: created_by_sub, type: varchar(255), constraints: { nullable: false } }
+              - column: { name: created_by_name, type: varchar(255) }
+              - column: { name: created_at, type: timestamp with time zone, constraints: { nullable: false } }
+        - createTable:
+            tableName: analysis_page
+            columns:
+              - column: { name: id, type: bigint, autoIncrement: true, constraints: { primaryKey: true } }
+              - column: { name: analysis_id, type: bigint, constraints: { nullable: false, foreignKeyName: fk_analysis_page_analysis, references: analysis(id), deleteCascade: true } }
+              - column: { name: position, type: int, constraints: { nullable: false } }
+              - column: { name: page_id, type: varchar(64), constraints: { nullable: false } }
+              - column: { name: title, type: varchar(500), constraints: { nullable: false } }
+              - column: { name: url, type: varchar(2000) }
+              - column: { name: truncated, type: boolean, constraints: { nullable: false } }
+        - createTable:
+            tableName: contradiction
+            columns:
+              - column: { name: id, type: bigint, autoIncrement: true, constraints: { primaryKey: true } }
+              - column: { name: analysis_id, type: bigint, constraints: { nullable: false, foreignKeyName: fk_contradiction_analysis, references: analysis(id), deleteCascade: true } }
+              - column: { name: position, type: int, constraints: { nullable: false } }
+              - column: { name: subject, type: varchar(500), constraints: { nullable: false } }
+              # BLOCKING, MAJOR, MINOR
+              - column: { name: severity, type: varchar(20), constraints: { nullable: false } }
+              - column: { name: explanation, type: text, constraints: { nullable: false } }
+              - column: { name: proposed_rule, type: text, constraints: { nullable: false } }
+              # PENDING, ACCEPTED, MODIFIED, REFUSED
+              - column: { name: ruling, type: varchar(20), constraints: { nullable: false } }
+              - column: { name: retained_text, type: text }
+              - column: { name: ruled_by_name, type: varchar(255) }
+              - column: { name: ruled_at, type: timestamp with time zone }
+              - column: { name: comment_posted_at, type: timestamp with time zone }
+        - createTable:
+            tableName: excerpt
+            columns:
+              - column: { name: id, type: bigint, autoIncrement: true, constraints: { primaryKey: true } }
+              - column: { name: contradiction_id, type: bigint, constraints: { nullable: false, foreignKeyName: fk_excerpt_contradiction, references: contradiction(id), deleteCascade: true } }
+              - column: { name: position, type: int, constraints: { nullable: false } }
+              - column: { name: page_id, type: varchar(64), constraints: { nullable: false } }
+              - column: { name: quote, type: text, constraints: { nullable: false } }
