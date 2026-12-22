@@ -1,0 +1,22 @@
+databaseChangeLog:
+  - changeSet:
+      id: 001-create-atlassian-token
+      author: designer
+      changes:
+        - createTable:
+            tableName: atlassian_token
+            columns:
+              - column: { name: id, type: bigint, autoIncrement: true, constraints: { primaryKey: true } }
+              - column: { name: user_sub, type: varchar(255), constraints: { nullable: false } }
+              - column: { name: tool, type: varchar(20), constraints: { nullable: false } }
+              - column: { name: account_email, type: varchar(320), constraints: { nullable: false } }
+              - column: { name: token_encrypted, type: text, constraints: { nullable: false } }
+              - column: { name: account_id, type: varchar(128) }
+              - column: { name: display_name, type: varchar(255) }
+              - column: { name: rejected_at, type: timestamp with time zone }
+              - column: { name: created_at, type: timestamp with time zone, constraints: { nullable: false } }
+              - column: { name: updated_at, type: timestamp with time zone, constraints: { nullable: false } }
+        - addUniqueConstraint:
+            tableName: atlassian_token
+            columnNames: user_sub, tool
+            constraintName: uq_atlassian_token_user_tool

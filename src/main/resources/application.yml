@@ -1,0 +1,55 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: designer
+  config:
+    # Secrets out of the repo: AgentForge key, token encryption key.
+    import: optional:file:${user.home}/.designer/application.yml
+  threads:
+    virtual:
+      enabled: true
+  mvc:
+    # API errors as RFC 7807 problem details: the message is in "detail".
+    problemdetails:
+      enabled: true
+  web:
+    error:
+      include-message: always
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          # AgentForge's Keycloak, realm agentforge (client designer).
+          issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:8180/realms/agentforge}
+  jpa:
+    # The schema belongs to Liquibase; Hibernate only checks it.
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  docker:
+    compose:
+      lifecycle-management: start-only
+
+agentforge:
+  client:
+    # base-url and api-key: ~/.designer/application.yml (or AGENTFORGE_CLIENT_BASE_URL / AGENTFORGE_CLIENT_API_KEY).
+    read-timeout: 5m
+
+designer:
+  auth:
+    # Keycloak client the front signs in with (public, PKCE).
+    client-id: designer
+  # Key encrypting the stored Atlassian tokens (AES-256-GCM). Mandatory outside the local profile; never change it
+  # afterwards (users would have to enter their tokens again).
+  token-key: ${DESIGNER_TOKEN_KEY:}
+  atlassian:
+    # The one Atlassian Cloud site (Jira and Confluence), reached with each user's unscoped token.
+    site-url: ${ATLASSIAN_SITE_URL:}
+  agents:
+    framing: designer-framing
+    research: designer-research
+    analysis: designer-analysis
+  local-user:
+    enabled: false

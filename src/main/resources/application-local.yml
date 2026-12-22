@@ -1,0 +1,12 @@
+# Dev without Keycloak: every request runs as this fake user. Never outside local.
+server:
+  address: 127.0.0.1
+
+designer:
+  local-user:
+    enabled: true
+    sub: local-user
+    username: local
+    name: Utilisateur local
+    email: local@designer.local
+    admin: true
