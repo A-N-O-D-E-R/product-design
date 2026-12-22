@@ -62,7 +62,7 @@ class CreationTest {
     }
 
     void completeTemplate() {
-        jdbc.sql("update project_template set reference_jira_project_key = 'TPL', reference_space_key = 'TP', name_prefix = 'DF - '").update();
+        jdbc.sql("update project_template set reference_jira_project_key = 'TPL', reference_space_key = 'TP', name_prefix = 'MED - '").update();
         jdbc.sql("insert into template_member (template_id, position, email) values (1, 0, 'b@x.fr'), (1, 1, 'ghost@x.fr')").update();
     }
 

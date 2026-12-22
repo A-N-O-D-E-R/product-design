@@ -82,7 +82,7 @@ function TemplateCard() {
           {field('referenceJiraProjectKey', 'Projet Jira de référence', 'Clé, par ex. TPL')}
           {field('referenceSpaceKey', 'Espace Confluence de référence', 'Clé, par ex. TP')}
           {field('jiraTemplateKey', 'Clé de modèle Jira', 'Modèle du tableau, par défaut Kanban')}
-          {field('namePrefix', 'Préfixe des noms', 'Ajouté au nom du projet Jira et de l\'espace, par ex. « DF - »')}
+          {field('namePrefix', 'Préfixe des noms', 'Ajouté au nom du projet Jira et de l\'espace, par ex. « MED - »')}
           {field('specFolderName', 'Dossier des spécifications')}
           <div className="space-y-1.5 sm:col-span-2">
             <Label htmlFor="members">Membres ajoutés à chaque projet</Label>

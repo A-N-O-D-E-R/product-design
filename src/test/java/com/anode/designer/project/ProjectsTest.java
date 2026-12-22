@@ -155,13 +155,13 @@ class ProjectsTest {
 
         tokensFor("a1");
         mvc.perform(put("/api/admin/template").with(as("a1", true)).contentType(MediaType.APPLICATION_JSON).content("""
-                        {"referenceJiraProjectKey":"nope","jiraTemplateKey":"k","referenceSpaceKey":"TP","namePrefix":"DF - ","specFolderName":"Specs","members":[]}"""))
+                        {"referenceJiraProjectKey":"nope","jiraTemplateKey":"k","referenceSpaceKey":"TP","namePrefix":"MED - ","specFolderName":"Specs","members":[]}"""))
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.detail").value("Projet Jira de référence introuvable : NOPE"));
         mvc.perform(put("/api/admin/template").with(as("a1", true)).contentType(MediaType.APPLICATION_JSON).content("""
-                        {"referenceJiraProjectKey":"tpl","jiraTemplateKey":"k","referenceSpaceKey":"TP","namePrefix":"DF - ","specFolderName":"Specs","members":[" b@x.fr ","","b@x.fr","c@x.fr"]}"""))
+                        {"referenceJiraProjectKey":"tpl","jiraTemplateKey":"k","referenceSpaceKey":"TP","namePrefix":"MED - ","specFolderName":"Specs","members":[" b@x.fr ","","b@x.fr","c@x.fr"]}"""))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.referenceJiraProjectKey").value("TPL")).andExpect(jsonPath("$.complete").value(true))
-                .andExpect(jsonPath("$.namePrefix").value("DF - ")).andExpect(jsonPath("$.members.length()").value(2))
+                .andExpect(jsonPath("$.namePrefix").value("MED - ")).andExpect(jsonPath("$.members.length()").value(2))
                 .andExpect(jsonPath("$.updatedByName").value("User a1"));
         mvc.perform(get("/api/admin/template").with(as("a1", true))).andExpect(jsonPath("$.members[1]").value("c@x.fr"));
     }
