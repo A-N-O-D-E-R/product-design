@@ -1,0 +1,8 @@
+databaseChangeLog:
+  - changeSet:
+      id: 008-unique-published-page
+      author: designer
+      changes:
+        # One Confluence page per (project, kind, source): two concurrent first publications cannot both record one.
+        - sql:
+            sql: create unique index uq_published_page on published_page (project_id, kind, coalesce(source_id, -1))
