@@ -1,0 +1,33 @@
+databaseChangeLog:
+  - changeSet:
+      id: 002-create-project-template
+      author: designer
+      changes:
+        - createTable:
+            tableName: project_template
+            columns:
+              # Single row, id 1: the active template.
+              - column: { name: id, type: bigint, constraints: { primaryKey: true } }
+              - column: { name: reference_jira_project_key, type: varchar(64) }
+              - column: { name: jira_template_key, type: varchar(255), constraints: { nullable: false } }
+              - column: { name: reference_space_key, type: varchar(255) }
+              - column: { name: name_prefix, type: varchar(64), constraints: { nullable: false } }
+              - column: { name: spec_folder_name, type: varchar(255), constraints: { nullable: false } }
+              - column: { name: updated_by_name, type: varchar(255) }
+              - column: { name: updated_at, type: timestamp with time zone }
+        - createTable:
+            tableName: template_member
+            columns:
+              - column: { name: template_id, type: bigint, constraints: { nullable: false, foreignKeyName: fk_template_member_template, references: project_template(id), deleteCascade: true } }
+              - column: { name: position, type: int, constraints: { nullable: false } }
+              - column: { name: email, type: varchar(320), constraints: { nullable: false } }
+        - addPrimaryKey:
+            tableName: template_member
+            columnNames: template_id, position
+        - insert:
+            tableName: project_template
+            columns:
+              - column: { name: id, valueNumeric: 1 }
+              - column: { name: jira_template_key, value: "com.pyxis.greenhopper.jira:gh-simplified-kanban-classic" }
+              - column: { name: name_prefix, value: "" }
+              - column: { name: spec_folder_name, value: "Spécifications" }

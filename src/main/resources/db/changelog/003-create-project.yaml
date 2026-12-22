@@ -1,0 +1,37 @@
+databaseChangeLog:
+  - changeSet:
+      id: 003-create-project
+      author: designer
+      changes:
+        - createTable:
+            tableName: project
+            columns:
+              - column: { name: id, type: bigint, autoIncrement: true, constraints: { primaryKey: true } }
+              - column: { name: name, type: varchar(255), constraints: { nullable: false } }
+              - column: { name: description, type: text, constraints: { nullable: false } }
+              # CREATED (from the template) or LINKED (existing Jira project and Confluence pages)
+              - column: { name: kind, type: varchar(20), constraints: { nullable: false } }
+              # READY, IN_PROGRESS, FAILED (creation saga of a CREATED project)
+              - column: { name: creation_status, type: varchar(20), constraints: { nullable: false } }
+              - column: { name: jira_project_key, type: varchar(64) }
+              - column: { name: confluence_space_key, type: varchar(255) }
+              - column: { name: confluence_space_id, type: varchar(64) }
+              # MAPPING, RESOLVING, WRITING, DONE
+              - column: { name: phase, type: varchar(20), constraints: { nullable: false } }
+              - column: { name: destination, type: text, constraints: { nullable: false } }
+              - column: { name: notes, type: text, constraints: { nullable: false } }
+              - column: { name: lock_owner, type: varchar(255) }
+              - column: { name: lock_expires_at, type: timestamp with time zone }
+              - column: { name: created_by_sub, type: varchar(255), constraints: { nullable: false } }
+              - column: { name: created_by_name, type: varchar(255) }
+              - column: { name: created_at, type: timestamp with time zone, constraints: { nullable: false } }
+              - column: { name: version, type: bigint, constraints: { nullable: false } }
+        - createTable:
+            tableName: project_page
+            columns:
+              - column: { name: id, type: bigint, autoIncrement: true, constraints: { primaryKey: true } }
+              - column: { name: project_id, type: bigint, constraints: { nullable: false, foreignKeyName: fk_project_page_project, references: project(id), deleteCascade: true } }
+              - column: { name: position, type: int, constraints: { nullable: false } }
+              - column: { name: page_id, type: varchar(64), constraints: { nullable: false } }
+              - column: { name: title, type: varchar(500), constraints: { nullable: false } }
+              - column: { name: url, type: varchar(2000) }
